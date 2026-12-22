@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="page-head"><h1>Pull list</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button></div></div>
+<form class="filters" method="get" action="/pull">{{choose .D.F "route" "Route" .D.Routes}}<button type="submit">Show</button><a class="button ghost" href="/pull">All routes</a></form>
+<p class="hint">Lines that are already empty come first, then the earliest due time.</p>
+<form method="post" action="/pull">{{csrf $}}
+<div class="table-wrap"><table>
+<thead><tr>{{if can $ "operator"}}<th class="no-print">Pick</th>{{end}}<th>Store address</th><th>Part</th><th class="num">Pieces</th><th>Container</th><th>Card</th><th>To</th><th>Route</th><th>Due</th><th>Status</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr{{if .LineEmpty}} class="urgent"{{end}}>
+{{if can $ "operator"}}<td class="no-print"><input type="checkbox" name="signal" value="{{.ID}}" aria-label="Pick {{.Card.Code}}"></td>{{end}}
+<td><strong>{{.Loop.Source}}</strong></td><td>{{.Part.Label}}</td><td class="num">{{.Qty}} {{.Part.Unit}}</td><td>{{.Loop.Container}}</td><td><a href="/signals/{{.ID}}">{{.Card.Code}}</a></td><td>{{.Point.Label}}</td><td>{{.Route.Name}}</td><td>{{datetime .Due}}</td>
+<td>{{if .LineEmpty}}{{badge "bad" "Line empty"}} {{end}}{{if .Late}}{{badge "bad" "Late"}} {{end}}{{badge .StatusKind .StatusText}}{{if eq .Status "short"}} <span class="hint">{{.ShortReason}}{{if not .ShortUntil.IsZero}}, expected {{date .ShortUntil}}{{end}}</span>{{end}}</td>
+</tr>{{else}}<tr><td colspan="10" class="empty">Nothing to pick.</td></tr>{{end}}</tbody></table></div>
+{{if and .D.Rows (can $ "operator")}}<button class="big" type="submit">Put the ticked bins on my cart</button>{{end}}
+</form>
+{{end}}

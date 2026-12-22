@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card"><h1>Import loops</h1>
+<p>Paste rows from a spreadsheet or a CSV file, separated by tabs, commas or semicolons. A header line is allowed. The columns must be in this order:</p>
+<p><code>part, description, unit, point, point_name, line, route, source, container, qty, daily_demand, lead_hours, safety_pct, trigger, cards</code></p>
+<p class="hint">trigger is <code>empty</code> or <code>first</code>. Cards are issued as full at the line; enter 0 to issue them later. Missing parts, points of use and routes are created. If one line has an error, nothing is imported.</p>
+<form method="post" action="/loops/import">{{csrf $}}{{formerror .D}}
+{{textarea .D "csv" "Rows" "required" "spellcheck=false"}}
+<div class="actions"><button type="submit">Import</button><a class="button ghost" href="/loops">Cancel</a></div>
+</form></section>
+{{end}}

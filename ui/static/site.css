@@ -1,0 +1,40 @@
+.filters .field{margin:0}
+.field.grow{flex:1;min-width:220px}
+.history{margin:0;padding-left:1.1rem}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:0 0 .9rem;padding:.75rem}
+fieldset .check{margin-bottom:.4rem}
+legend{font-weight:600;font-size:.92rem;padding:0 .3rem}
+.scan{max-width:560px}
+.scan input,.scan select{font-size:1.3rem}
+input.qty{max-width:120px}
+tr.urgent td{background:var(--bad-bg)}
+.row-forms input{width:auto!important}
+.row-forms form{margin-bottom:.4rem}
+summary{cursor:pointer;color:var(--accent)}
+.rack{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.slot{margin:0;border-top:6px solid var(--line)}
+.slot.s-ok{border-top-color:var(--good)}
+.slot.s-refill{border-top-color:var(--info)}
+.slot.s-risk,.slot.s-check{border-top-color:#ca8a04}
+.slot.s-empty,.slot.s-late{border-top-color:var(--bad)}
+.bins{display:flex;flex-wrap:wrap;gap:.6rem}
+.bins form{margin:0}
+.bin{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;min-width:104px;min-height:64px;padding:.5rem .75rem;border-radius:8px;font-weight:700;text-decoration:none}
+span.bin.full{border:1px solid var(--accent)}
+.bin.out{border:2px dashed #aab4be;color:var(--muted);background:#fff}
+.bin small{font-weight:400}
+.cards{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.kanban{background:#fff;border:2px solid #17202a;border-radius:6px;padding:.75rem;break-inside:avoid}
+.kanban header{display:flex;justify-content:space-between;font-size:1.35rem;border-bottom:2px solid #17202a;margin-bottom:.4rem}
+.kanban p{margin:.3rem 0}
+.kanban .desc{font-size:1.05rem;font-weight:600}
+.kanban dl{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .75rem;margin:.4rem 0}
+.kanban dt{font-size:.75rem;color:var(--muted)}
+.kanban dd{margin:0;font-weight:700;font-size:1.1rem}
+.kanban footer{font-size:.8rem}
+.barcode{display:block;width:100%;height:52px;margin:.5rem 0}
+@media print{
+.no-print{display:none!important}
+.cards{grid-template-columns:1fr 1fr}
+a{color:inherit;text-decoration:none}
+}

@@ -1,0 +1,24 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">
+  {{if can $ "operator"}}<a class="button" href="/scan">Scan a card</a>{{end}}
+  <a class="button ghost" href="/pull">Pull list</a>
+</div></div>
+<div id="live" data-refresh="20">
+<div class="stats">
+  <div class="stat{{if .D.Empty}} bad{{end}}"><strong>{{.D.Empty}}</strong><span>lines without a full bin, of {{.D.Loops}} loops</span></div>
+  <div class="stat{{if .D.Late}} bad{{end}}"><strong>{{.D.Late}}</strong><span>loops with a late refill</span></div>
+  <div class="stat{{if .D.Risk}} warn{{end}}"><strong>{{.D.Risk}}</strong><span>run out before the refill is due</span></div>
+  <div class="stat{{if .D.Check}} warn{{end}}"><strong>{{.D.Check}}</strong><span>racks to check for a forgotten card</span></div>
+  <div class="stat"><strong>{{.D.Waiting}}</strong><span>bins to pick</span></div>
+  <div class="stat{{if .D.Short}} bad{{end}}"><strong>{{.D.Short}}</strong><span>of them not in the store</span></div>
+</div>
+<h2>Routes</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Route</th><th class="num">To pick</th><th class="num">On the cart</th><th class="num">Late</th><th>Next due</th></tr></thead>
+<tbody>{{range .D.Routes}}<tr><td><a href="/pull?route={{.Route.ID}}">{{.Route.Name}}</a></td><td class="num">{{.Waiting}}</td><td class="num">{{.OnCart}}</td><td class="num">{{.Late}}</td><td>{{datetime .NextDue}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No refills are running.</td></tr>{{end}}</tbody></table></div>
+<h2>Needs attention</h2>
+{{template "looptable" .D.Trouble}}
+</div>
+{{if not .D.Loops}}<section class="card"><h2>Getting started</h2><p>Set the <a href="/settings">working time</a>, add a <a href="/routes">route</a>, <a href="/points">points of use</a> and <a href="/parts">parts</a>, then a <a href="/loops">kanban loop</a> with its cards. An existing list can be <a href="/loops/import">imported</a> in one step.</p></section>{{end}}
+{{end}}

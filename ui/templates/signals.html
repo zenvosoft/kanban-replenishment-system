@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>Signals</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/signals">
+{{input .D.F "q" "Card, part, point or user" "search"}}
+{{choose .D.F "status" "Status" .D.States}}
+{{input .D.F "from" "Signalled from" "date"}}
+{{input .D.F "to" "Signalled to" "date"}}
+<button type="submit">Show</button><a class="button ghost" href="/signals">Clear</a>
+</form>
+{{template "signaltable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

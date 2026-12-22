@@ -1,0 +1,10 @@
+{{define "content"}}{{$f := .D.F}}
+<section class="card narrow left"><h1>Working time</h1>
+<p>Due times, run-out times and delivery performance count these hours only.</p>
+<form method="post" action="/settings">{{csrf $}}{{formerror $f}}
+<fieldset><legend>Working days</legend>{{range .D.Days}}{{checkbox $f .Name .Label}}{{end}}</fieldset>
+{{input $f "start" "Start of the working day" "time" "required"}}
+{{input $f "hours" "Working hours from the start" "number" "required" "min=1" "max=24" "step=any"}}
+<p class="hint">Hours may run past midnight. They then belong to the day they started. Breaks and holidays are not taken out.</p>
+<button type="submit">Save</button></form></section>
+{{end}}

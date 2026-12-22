@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Trips</h1>
+<form class="filters" method="get" action="/trips">{{choose .D.F "route" "Route" .D.Routes}}{{choose .D.F "state" "Show" .D.States}}<button type="submit">Show</button><a class="button ghost" href="/trips">Clear</a></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Trip</th><th>Route</th><th>By</th><th>Started</th><th>Ended</th><th>Took</th><th class="num">Bins</th><th class="num">On the cart</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/trips/{{.ID}}">{{.ID}}</a></td><td>{{.Route.Name}}</td><td>{{.By}}</td><td>{{datetime .CreatedAt}}</td><td>{{if .EndedAt.IsZero}}{{badge "info" "Under way"}}{{else}}{{datetime .EndedAt}}{{end}}</td><td>{{dur .Took}}</td><td class="num">{{len .Items}}</td><td class="num">{{.OnCart}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No trips yet. Pick from the <a href="/pull">pull list</a>.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

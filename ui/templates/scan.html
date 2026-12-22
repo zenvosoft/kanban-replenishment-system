@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card scan"><h1>Scan a card</h1>
+<form method="post" action="/scan">{{csrf $}}{{formerror .D.F}}
+{{choose .D.F "step" "What happened" .D.Steps "required"}}
+{{input .D.F "card" "Card number" "text" "required" "autofocus" "autocomplete=off" "maxlength=30" "placeholder=K12-03"}}
+<button class="big" type="submit">Book</button>
+</form>
+<p class="hint">A bar code reader that types like a keyboard and ends with Enter books at once. The choice stays for the next card.</p>
+</section>
+{{end}}

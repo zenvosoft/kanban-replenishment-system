@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-head"><h1>Kanban loops</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>
+{{if can $ "supervisor"}}<a class="button ghost" href="/loops/import">Import</a><a class="button" href="/loops/new">Add loop</a>{{end}}</div></div>
+<form class="filters" method="get" action="/loops">
+{{input .D.F "q" "Part, point, line or address" "search"}}
+{{choose .D.F "state" "State" .D.States}}
+{{choose .D.F "route" "Route" .D.Routes}}
+<button type="submit">Show</button><a class="button ghost" href="/loops">Clear</a>
+</form>
+{{template "looptable" .D.Rows}}
+{{pager .D.Pager}}
+<p class="hint">"Runs out" is an estimate from the planned demand: last signal + pieces at the line ÷ demand per working hour. It is shown while a refill is running.</p>
+{{end}}

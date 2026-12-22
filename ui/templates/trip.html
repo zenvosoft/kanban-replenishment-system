@@ -1,0 +1,14 @@
+{{define "content"}}{{$t := .D}}{{$work := and $t.OnCart (can $ "operator")}}
+<div class="page-head"><h1>Trip {{$t.ID}}, {{$t.Route.Name}} {{if $t.EndedAt.IsZero}}{{badge "info" "Under way"}}{{else}}{{badge "good" "Done"}}{{end}}</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button><a class="button ghost" href="/pull?route={{$t.RouteID}}">Pull list</a></div></div>
+<p>{{$t.By}}, {{datetime $t.CreatedAt}}{{if not $t.EndedAt.IsZero}} to {{datetime $t.EndedAt}}{{end}}, {{dur $t.Took}}</p>
+<form method="post" action="/trips/{{$t.ID}}/deliver">{{csrf $}}
+<div class="table-wrap"><table>
+<thead><tr><th class="num">Stop</th><th>Point of use</th><th>Part</th><th>Card</th><th class="num">Pieces</th><th>Due</th><th>Status</th>{{if $work}}<th class="no-print">Pieces delivered</th>{{end}}</tr></thead>
+<tbody>{{range $t.Items}}<tr><td class="num">{{.Point.Stop}}</td><td><strong>{{.Point.Label}}</strong><br><span class="hint">{{.Point.Line}}</span></td><td>{{.Part.Label}}</td><td><a href="/signals/{{.ID}}">{{.Card.Code}}</a></td><td class="num">{{if .Delivered}}{{.Delivered}} of {{end}}{{.Qty}}</td><td>{{datetime .Due}}</td>
+<td>{{badge .StatusKind .StatusText}}{{if .Late}} {{badge "bad" "Late"}}{{end}}</td>
+{{if $work}}<td class="no-print">{{if eq .Status "picked"}}<input class="qty" type="number" name="qty_{{.ID}}" min="1" max="{{.Qty}}" value="{{.Qty}}" aria-label="Pieces delivered for {{.Card.Code}}">{{end}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="8" class="empty">Everything was put back.</td></tr>{{end}}</tbody></table></div>
+{{if $work}}<button class="big" type="submit">Book as delivered</button>
+<p class="hint">Clear the number of a bin that stays on the cart. If the bin is not full, enter what is in it. To take a bin back to the store, open its card.</p>{{end}}
+</form>
+{{end}}

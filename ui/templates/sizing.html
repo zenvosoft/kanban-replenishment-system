@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Card count review</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/reports/sizing">{{choose .D.F "weeks" "Look back" .D.Weeks "required"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Point of use</th><th class="num">Signals</th><th class="num">Planned a day</th><th class="num">Used a day</th><th class="num">Planned hours</th><th class="num">Real hours</th><th class="num">Cards</th><th class="num">Suggested</th><th>Result</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/loops/{{.ID}}">{{.Part.Label}}</a></td><td>{{.Point.Label}}</td><td class="num">{{.Cycles}}</td><td class="num">{{num .DailyDemand}}</td><td class="num">{{num .RealDay}}</td><td class="num">{{num .LeadHours}}</td><td class="num">{{num .RealLead}}</td><td class="num">{{.Issued}}</td><td class="num">{{if .Suggest}}<strong>{{.Suggest}}</strong>{{else}}–{{end}}</td><td>{{badge .VerdictKind .Verdict}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No kanban loops yet.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">The suggestion uses the same formula as the loop, with the pieces really used per working day and the replenishment time that nine of ten refills did not exceed. It needs five signals, five deliveries and five working days in the period. Check for special orders and shutdowns before you change a loop.</p>
+{{end}}

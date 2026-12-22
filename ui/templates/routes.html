@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Routes</h1>{{if can $ "supervisor"}}<a class="button" href="/routes/new">Add route</a>{{end}}</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Route</th><th class="num">Every</th><th class="num">Points of use</th><th>Note</th><th></th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{if can $ "supervisor"}}<a href="/routes/{{.ID}}/edit">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td class="num">{{.IntervalMin}} min</td><td class="num"><a href="/points?route={{.ID}}">{{.Points}}</a></td><td>{{.Note}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No routes yet. A route is the round a material handler makes.</td></tr>{{end}}</tbody></table></div>
+{{end}}

@@ -1,0 +1,10 @@
+{{define "content"}}
+<section class="card narrow left"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "number" "Part number" "text" "required" "maxlength=40"}}
+{{input .D.F "description" "Description" "text" "required" "maxlength=120"}}
+{{input .D.F "unit" "Unit" "text" "required" "maxlength=12"}}
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}<p class="hint">A new number, description or unit makes the printed cards of this part out of date.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

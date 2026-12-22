@@ -1,0 +1,27 @@
+{{define "history"}}
+<section class="card">
+  <h2>History</h2>
+  {{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+  {{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "looptable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Point of use</th><th>Line</th><th>Store address</th><th class="num">Full at the line</th><th class="num">Cards</th><th class="num">Calculated</th><th>Runs out</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/loops/{{.ID}}">{{.Part.Label}}</a></td><td><a href="/points/{{.PointID}}">{{.Point.Label}}</a></td><td>{{.Point.Line}}</td><td>{{.Source}}</td>
+<td class="num">{{.FullNow}} × {{.Qty}}</td><td class="num">{{.Issued}}</td><td class="num">{{if .Needed}}{{.Needed}}{{else}}–{{end}}</td>
+<td>{{if .Running}}{{datetime .RunOut}}{{else}}–{{end}}</td><td>{{badge .StateKind .StateText}}</td>
+</tr>{{else}}<tr><td colspan="9" class="empty">No kanban loops found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "signaltable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Signal</th><th>Card</th><th>Part</th><th>Point of use</th><th>Signalled</th><th>Due</th><th>Delivered</th><th>Working time</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/signals/{{.ID}}">{{.ID}}</a></td><td>{{.Card.Code}}</td><td><a href="/loops/{{.LoopID}}">{{.Part.Label}}</a></td><td>{{.Point.Label}}</td>
+<td>{{datetime .At}}</td><td>{{datetime .Due}}</td><td>{{datetime .DeliveredAt}}</td><td>{{if ne .Status "cancelled"}}{{dur .Took}}{{end}}</td>
+<td>{{badge .StatusKind .StatusText}}{{if .Late}} {{badge "bad" "Late"}}{{end}}{{if .LineEmpty}} {{badge "bad" "Line empty"}}{{end}}</td>
+</tr>{{else}}<tr><td colspan="9" class="empty">No signals found.</td></tr>{{end}}</tbody></table></div>
+{{end}}

@@ -1,0 +1,15 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if not .D.Routes}}<p class="flash">Add a <a href="/routes/new">route</a> first.</p>{{end}}
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}
+{{input .D.F "line" "Line" "text" "required" "maxlength=60"}}
+{{choose .D.F "route_id" "Route" .D.Routes "required"}}
+{{input .D.F "stop" "Stop on the route" "number" "required" "min=1"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

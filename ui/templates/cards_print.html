@@ -1,0 +1,12 @@
+{{define "content"}}{{$l := .D}}
+<div class="page-head no-print"><h1>Cards for {{$l.Part.Number}} at {{$l.Point.Code}}</h1><div class="actions"><button type="button" data-print>Print</button><a class="button ghost" href="/loops/{{$l.ID}}">Back</a></div></div>
+{{if and $l.Cards (can $ "supervisor")}}<form class="no-print card" method="post" action="/loops/{{$l.ID}}/printed">{{csrf $}}<p>When the print is good, confirm it. Cards with old text are then no longer reported.</p><button type="submit">Cards are printed</button></form>{{end}}
+<div class="cards">{{range $l.Cards}}<article class="kanban">
+<header><strong>{{$l.Part.Number}}</strong><span>{{.Code}}</span></header>
+<p class="desc">{{$l.Part.Description}}</p>
+<dl><div><dt>From</dt><dd>{{$l.Source}}</dd></div><div><dt>To</dt><dd>{{$l.Point.Code}}</dd></div><div><dt>Pieces</dt><dd>{{$l.Qty}} {{$l.Part.Unit}}</dd></div><div><dt>Route</dt><dd>{{$l.Route.Name}}</dd></div></dl>
+<p>{{$l.Point.Name}}, {{$l.Point.Line}}{{if $l.Container}}. {{$l.Container}}{{end}}</p>
+{{.Bars}}
+<footer>{{$l.TriggerText}}: send this card. Rev. {{$l.Rev}}</footer>
+</article>{{else}}<p class="empty">This loop has no cards.</p>{{end}}</div>
+{{end}}

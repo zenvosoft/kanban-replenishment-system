@@ -1,0 +1,34 @@
+{{define "content"}}{{$x := .D}}
+<div class="page-head"><h1>{{$x.Card.Code}} {{badge $x.StatusKind $x.StatusText}}{{if $x.Late}} {{badge "bad" "Late"}}{{end}}{{if $x.LineEmpty}} {{badge "bad" "Line empty"}}{{end}}</h1><a class="button ghost" href="/pull?route={{$x.Route.ID}}">Pull list</a></div>
+<section class="card"><dl class="facts">
+  <dt>Part</dt><dd><a href="/loops/{{$x.LoopID}}">{{$x.Part.Label}}</a></dd>
+  <dt>Wanted</dt><dd>{{$x.Qty}} {{$x.Part.Unit}}{{if $x.Loop.Container}} in {{$x.Loop.Container}}{{end}}</dd>
+  <dt>From</dt><dd>{{$x.Loop.Source}}</dd>
+  <dt>To</dt><dd><a href="/points/{{$x.Loop.PointID}}">{{$x.Point.Label}}</a>, {{$x.Point.Line}}, route {{$x.Route.Name}}</dd>
+  <dt>Signalled</dt><dd>{{datetime $x.At}} by {{$x.By}}{{if $x.LastBin}}, it was the last full bin{{end}}{{if not $x.Used}}, first filling{{end}}</dd>
+  <dt>Due</dt><dd>{{datetime $x.Due}} <span class="hint">signal + {{num $x.Loop.LeadHours}} working hours</span></dd>
+  {{if $x.PickedBy}}<dt>Picked</dt><dd>{{datetime $x.PickedAt}} by {{$x.PickedBy}}, <a href="/trips/{{$x.TripID}}">trip {{$x.TripID}}</a></dd>{{end}}
+  {{if eq $x.Status "delivered"}}<dt>Delivered</dt><dd>{{$x.Delivered}} on {{datetime $x.DeliveredAt}} by {{$x.DeliveredBy}}, after {{dur $x.Took}} of working time</dd>{{end}}
+  {{if $x.WasShort}}<dt>Store was short</dt><dd>{{$x.ShortReason}}{{if not $x.ShortUntil.IsZero}}, expected {{date $x.ShortUntil}}{{end}}</dd>{{end}}
+  {{if $x.EndNote}}<dt>Cancelled</dt><dd>{{$x.EndNote}}</dd>{{end}}
+  {{if $x.Ref}}<dt>Reference</dt><dd>{{$x.Ref}}</dd>{{end}}
+</dl></section>
+{{if and $x.Waiting (can $ "operator")}}
+<section class="card"><h2>Pick</h2><form method="post" action="/pull">{{csrf $}}<input type="hidden" name="signal" value="{{$x.ID}}"><button type="submit">Put it on my cart</button></form></section>
+{{if eq $x.Status "short"}}<section class="card"><h2>Goods have arrived</h2><form method="post" action="/signals/{{$x.ID}}/arrived">{{csrf $}}<button type="submit">Back on the pull list</button></form></section>{{end}}
+<section class="card"><h2>The store has none</h2>
+<form class="inline" method="post" action="/signals/{{$x.ID}}/short">{{csrf $}}
+<div class="field grow"><label for="short-reason">Reason</label><input id="short-reason" name="reason" required maxlength="300"></div>
+<div class="field"><label for="short-until">Expected on</label><input id="short-until" type="date" name="until"></div>
+<button type="submit">Mark as short</button></form></section>
+{{if $x.Used}}<section class="card"><h2>Sent by mistake</h2>
+<form class="inline" method="post" action="/signals/{{$x.ID}}/cancel" data-confirm="Cancel this signal? The bin counts as full again.">{{csrf $}}
+<div class="field grow"><label for="cancel-reason">Reason</label><input id="cancel-reason" name="reason" required maxlength="300"></div>
+<button class="danger" type="submit">Cancel signal</button></form></section>{{end}}
+{{end}}
+{{if and (eq $x.Status "picked") (can $ "operator")}}<section class="card"><h2>Take it back to the store</h2>
+<form class="inline" method="post" action="/signals/{{$x.ID}}/putback">{{csrf $}}
+<div class="field grow"><label for="back-reason">Reason</label><input id="back-reason" name="reason" required maxlength="300"></div>
+<button type="submit">Put back</button></form></section>{{end}}
+{{template "history" $x.History}}
+{{end}}

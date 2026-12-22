@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Card check</h1>
+<p class="hint">A card is suspicious when its bin has stood full for more than three normal rounds. Normal round = cards × pieces per container ÷ planned demand per day, at least one day. Walk to the rack and look for the card.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Card</th><th>Part</th><th>Point of use</th><th class="num">Working days still</th><th class="num">Normal round</th><th>Problem</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/loops/{{.LoopID}}">{{.Code}}</a></td><td>{{.Loop.Part.Label}}</td><td>{{.Loop.Point.Label}}</td><td class="num">{{num .Idle}}</td><td class="num">{{if .Expect}}{{num .Expect}}{{else}}–{{end}}</td><td>{{.Problem}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">All cards move and are up to date.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,52 @@
+{{define "content"}}{{$l := .D}}
+<div class="page-head"><h1>{{$l.Part.Number}} at {{$l.Point.Code}} {{badge $l.StateKind $l.StateText}}</h1><div class="actions">
+  {{if $l.Current}}<a class="button" href="/loops/{{$l.ID}}/print">Print cards</a>{{end}}
+  {{if can $ "supervisor"}}<a class="button ghost" href="/loops/{{$l.ID}}/edit">Edit</a>{{end}}
+</div></div>
+<div class="stats">
+  <div class="stat{{if eq $l.State "empty"}} bad{{end}}"><strong>{{$l.FullNow}}</strong><span>full bins at the line</span></div>
+  <div class="stat"><strong>{{$l.Running}}</strong><span>refills running</span></div>
+  <div class="stat{{if and $l.Needed (lt $l.Issued $l.Needed)}} warn{{end}}"><strong>{{$l.Issued}}</strong><span>cards in the loop, {{$l.Needed}} calculated</span></div>
+  <div class="stat"><strong>{{if $l.Running}}{{datetime $l.RunOut}}{{else}}–{{end}}</strong><span>line runs out (estimate)</span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>Agreement</h2><dl class="facts">
+  <dt>Part</dt><dd>{{$l.Part.Label}}</dd>
+  <dt>Point of use</dt><dd><a href="/points/{{$l.PointID}}">{{$l.Point.Label}}</a>, {{$l.Point.Line}}</dd>
+  <dt>Route</dt><dd>{{$l.Route.Name}}, every {{$l.Route.IntervalMin}} min</dd>
+  <dt>Store address</dt><dd>{{$l.Source}}</dd>
+  <dt>Container</dt><dd>{{$l.Qty}} {{$l.Part.Unit}}{{if $l.Container}} in {{$l.Container}}{{end}}</dd>
+  <dt>Card goes back</dt><dd>{{$l.TriggerText}}</dd>
+  {{if $l.Note}}<dt>Note</dt><dd>{{$l.Note}}</dd>{{end}}
+</dl></section>
+<section class="card"><h2>How many cards</h2><dl class="facts">
+  <dt>Demand</dt><dd>{{num $l.DailyDemand}} per working day of {{num $l.Hours}} hours</dd>
+  <dt>Replenishment</dt><dd>{{num $l.LeadHours}} working hours</dd>
+  <dt>Safety</dt><dd>{{num $l.Safety}}%</dd>
+  <dt>Cards</dt><dd><strong>{{if $l.Needed}}{{$l.Needed}}{{else}}No demand entered{{end}}</strong></dd>
+</dl><p class="hint">Demand per hour × replenishment hours × (1 + safety) ÷ pieces per container, rounded up{{if eq $l.Trigger "empty"}}, plus one because the bin that sends the signal is already empty{{end}}.</p></section>
+</div>
+{{if and $l.Active (can $ "supervisor")}}<section class="card"><h2>Issue cards</h2>
+<form class="inline" method="post" action="/loops/{{$l.ID}}/cards">{{csrf $}}
+<div class="field"><label for="count">Number</label><input id="count" type="number" name="count" min="1" max="50" value="{{$l.Missing}}" required></div>
+<div class="field"><label for="start">Containers</label><select id="start" name="start" required><option value="full">Stand full at the line already</option><option value="empty">Have to be filled, send signals now</option></select></div>
+<button type="submit">Issue</button></form></section>{{end}}
+<h2>Cards</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Card</th><th>Where</th><th class="num">Pieces</th><th>Since</th><th>Printed</th>{{if can $ "operator"}}<th>Report</th>{{end}}</tr></thead>
+<tbody>{{range $l.Current}}<tr><td><strong>{{.Code}}</strong></td>
+<td>{{if .Full}}{{badge "good" "Full at the line"}}{{else}}<a href="/signals/{{.SignalID}}">{{badge .Signal.StatusKind .Signal.StatusText}}</a>{{end}}</td>
+<td class="num">{{if .Full}}{{.Fill}}{{end}}</td><td>{{if .Full}}{{datetime .Since}}{{else}}{{datetime .Signal.At}}{{end}}</td>
+<td>{{if .Outdated}}{{badge "warn" "Print it"}}{{else}}{{date .PrintedAt}}{{end}}</td>
+{{if can $ "operator"}}<td class="row-forms">
+{{if and .Full $l.Active}}<form class="inline" method="post" action="/cards/{{.ID}}/signal">{{csrf $}}<input type="datetime-local" name="at" aria-label="Empty since (leave empty for now)" title="Empty since (leave empty for now)"><button type="submit">Bin is empty</button></form>{{end}}
+<details><summary>Lost or no longer needed</summary>
+<form class="inline" method="post" action="/cards/{{.ID}}/lost" data-confirm="Replace this card? The old number stops working.">{{csrf $}}<input name="reason" maxlength="300" placeholder="Note" aria-label="Note"><button class="ghost" type="submit">Card is lost, replace it</button></form>
+{{if can $ "supervisor"}}<form class="inline" method="post" action="/cards/{{.ID}}/withdraw" data-confirm="Take this card and its container out of the loop?">{{csrf $}}<input name="reason" required maxlength="300" placeholder="Reason" aria-label="Reason"><button class="danger" type="submit">Withdraw</button></form>{{end}}
+</details></td>{{end}}</tr>
+{{else}}<tr><td colspan="6" class="empty">No cards yet. Without cards, this loop cannot send a signal.</td></tr>{{end}}</tbody></table></div>
+{{if $l.Ended}}<details class="card"><summary>{{len $l.Ended}} old card(s)</summary><ul>{{range $l.Ended}}<li>{{.Code}}: {{.Status}} on {{date .EndedAt}}</li>{{end}}</ul></details>{{end}}
+<h2>Last refills</h2>
+{{template "signaltable" $l.Recent}}
+{{template "history" $l.History}}
+{{end}}

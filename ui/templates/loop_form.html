@@ -1,0 +1,20 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if and .D.New (or (not .D.Parts) (not .D.Points))}}<p class="flash">Add at least one <a href="/parts/new">part</a> and one <a href="/points/new">point of use</a> first.</p>{{end}}
+{{if not .D.New}}<p><strong>{{.D.Loop.Part.Label}}</strong> at <strong>{{.D.Loop.Point.Label}}</strong></p>{{end}}
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{if .D.New}}{{choose .D.F "part_id" "Part" .D.Parts "required"}}{{choose .D.F "point_id" "Point of use" .D.Points "required"}}{{end}}
+{{input .D.F "source" "Address in the store" "text" "required" "maxlength=60"}}
+{{input .D.F "container" "Container" "text" "maxlength=60" "placeholder=Blue bin 300 × 200"}}
+{{input .D.F "qty" "Pieces per container" "number" "required" "min=1"}}
+{{input .D.F "daily_demand" "Demand per working day" "number" "required" "min=0" "step=any"}}
+{{input .D.F "lead_hours" "Replenishment time, working hours" "number" "required" "min=0.05" "step=any"}}
+{{input .D.F "safety" "Safety, %" "number" "min=0" "step=any"}}
+{{choose .D.F "trigger" "Card goes back" .D.Triggers "required"}}
+{{input .D.F "note" "Note" "text" "maxlength=300"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}<p class="hint">Changing the address, the container, the pieces or the moment the card goes back makes the printed cards out of date.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

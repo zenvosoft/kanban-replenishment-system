@@ -1,0 +1,13 @@
+{{define "content"}}{{$p := .D}}
+<div class="page-head"><h1>{{$p.Label}}{{if not $p.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">
+{{if can $ "supervisor"}}<a class="button ghost" href="/loops/new?point={{$p.ID}}">Add loop</a><a class="button ghost" href="/points/{{$p.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>{{$p.Line}}, stop {{$p.Stop}} on route {{$p.Route.Name}}. Press the card of the bin that is empty.</p>
+<div id="rack" data-refresh="20" class="rack">
+{{range $p.Rack}}<section class="card slot s-{{.State}}">
+<h2><a href="/loops/{{.ID}}">{{.Part.Label}}</a></h2>
+<p>{{badge .StateKind .StateText}} {{.FullNow}} of {{.Issued}} full, {{.Qty}} {{.Part.Unit}} each{{if .Running}}<br><span class="hint">Next refill due {{datetime .NextDue}}{{if not .RunOut.IsZero}}, runs out about {{datetime .RunOut}}{{end}}</span>{{end}}</p>
+<div class="bins">{{range .Cards}}{{if .Full}}{{if can $ "operator"}}<form method="post" action="/cards/{{.ID}}/signal">{{csrf $}}<button class="bin" type="submit" aria-label="{{.Code}} is empty">{{.Code}}</button></form>{{else}}<span class="bin full">{{.Code}}</span>{{end}}
+{{else}}<a class="bin out" href="/signals/{{.SignalID}}">{{.Code}}<small>{{.Signal.StatusText}}</small></a>{{end}}{{else}}<span class="hint">No cards issued.</span>{{end}}</div>
+</section>{{else}}<p class="card empty">No kanban loops at this point yet.</p>{{end}}
+</div>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Points of use</h1>{{if can $ "supervisor"}}<a class="button" href="/points/new">Add point of use</a>{{end}}</div>
+<form class="filters" method="get" action="/points">{{input .D.F "q" "Code, name or line" "search"}}{{choose .D.F "route" "Route" .D.Routes}}<button type="submit">Show</button><a class="button ghost" href="/points">Clear</a></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Line</th><th>Point</th><th>Route</th><th class="num">Stop</th><th class="num">Loops</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{.Line}}</td><td><a href="/points/{{.ID}}">{{.Label}}</a></td><td>{{.Route.Name}}</td><td class="num">{{.Stop}}</td><td class="num">{{.Loops}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{else if .Trouble}}{{badge "bad" "Needs attention"}}{{else}}{{badge "good" "OK"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No points of use found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

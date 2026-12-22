@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="page-head"><h1>Performance by {{.D.By}}</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form class="filters" method="get" action="/reports/performance">
+{{choose .D.F "by" "Group by" .D.Groups}}
+{{input .D.F "from" "Signalled from" "date"}}
+{{input .D.F "to" "Signalled to" "date"}}
+<button type="submit">Show</button>
+</form>
+<section class="card"><h2>Longest time without a full bin</h2>{{bars .D.Empty}}</section>
+<div class="table-wrap"><table>
+<thead><tr><th>{{.D.By}}</th><th class="num">Signals</th><th class="num">Delivered</th><th class="num">On time</th><th class="num">Average</th><th class="num">Slowest</th><th class="num">Store short</th><th class="num">Line empty</th><th class="num">Empty for</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td>{{.Name}}</td><td class="num">{{.Signals}}</td><td class="num">{{.Delivered}}</td><td class="num">{{if .Delivered}}{{pct .OnTimeRate}}{{else}}–{{end}}</td><td class="num">{{if .Delivered}}{{dur .Average}}{{else}}–{{end}}</td><td class="num">{{if .Delivered}}{{dur .Slowest}}{{else}}–{{end}}</td><td class="num">{{.Short}}</td><td class="num">{{.Empties}}</td><td class="num">{{dur .EmptyFor}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No signals in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">All times are working time. On time = delivered by the due time ÷ delivered × 100. A line counts as empty from the signal of its last full bin until the next delivery. This is only known for loops whose card goes back when the bin is empty. Cancelled signals are left out.</p>
+{{end}}
